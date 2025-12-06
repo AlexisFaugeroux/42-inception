@@ -1,0 +1,46 @@
+volumes:
+  nginx-certs:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./requirements/nginx/certs
+      o: bind
+
+  mariadb-data:
+    name: mariadb-data
+
+  wordpress-data:
+    name: wordpress-data
+
+networks:
+  inception:
+    driver: bridge
+
+services:
+  nginx:
+    depends_on:
+      - wordpress
+    build: ${BUILD_PATH}/nginx
+    container_name: nginx
+    ports:
+      - "443:443"
+    networks:
+      - inception
+    volumes:
+      - wordpress-data:/var/www/html
+      - nginx-certs:/etc/nginx/certs
+    restart: always
+
+  wordpress:
+    depends_on:
+      - mariadb
+    networks:
+      - inception
+    volumes:
+      - wordpress-data:/var/www/html
+
+  mariadb:
+    networks:
+      - inception
+    volumes:
+      - mariadb-data:/var/lib/mysql
