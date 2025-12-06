@@ -2,9 +2,11 @@
 
 set -e
 
+echo "--- Start wordpress install script ---"
+
 # Check for required env vars
 if [ -z "$WP_DB_NAME" ] || [ -z "$WP_DB_USER" ] || [ -z "$WP_DB_PASSWORD" ] || [ -z "$WP_ADMIN_USER" ] || [ -z "$WP_ADMIN_PASSOWRD" ] || [ -z "$WP_ADMIN_EMAIL" ]; then
-  echo "Error: Required environment variables missing"
+  echo "Error: required environment variables missing"
   exit 1
 fi
 
@@ -14,8 +16,15 @@ echo "Testing database connection..."
 # -u: specify user
 # -p: specify password
 # --silent: does not print on stdout or stderr
+WAIT_COUNT=0
 while ! mysqladmin ping -h "mariadb" -u $WP_DB_USER -p $WP_DB_PASSWORD --silent; do
-  echo "Datbase connection failed, retrying..."
+  WAIT_COUNT=$((WAIT_COUNT + 1))
+
+  if [ "$WAIT_COUNT" -gt 30 ]; then
+    echo "Database connection failed, retrying..."
+    exit 1
+  fi
+
   sleep 2
 done
 echo "Database connection successful!"
@@ -79,4 +88,5 @@ sed -i 's/listen = 127.0.0.1:9000/listen = 0.0.0.0:9000/' /etc/php83/php-fpm.d/w
 
 # Lauch PHP-FPM in the foreground
 # exec replaces the current shell process, making php-fpm the process with PID 1 (which can handle signals)
+echo "Start wordpress service"
 exec php-fpm -F

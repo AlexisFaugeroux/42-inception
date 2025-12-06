@@ -1,0 +1,62 @@
+#!/bin/sh
+
+set -e
+
+echo "--- Start mariadb install script ---"
+
+# Check for required env vars
+if [ -z "$DB_NAME" ] || [-z "$DB_USER" ] || [ -z "$DB_PASSWORD" ] || [ -z "$DB_ROOT_PASSWORD" ]; then
+  echo "Error: required environment variables are missing"
+  exit 1
+fi
+
+if [ ! -d "$DB_DIR"/mysql]; then
+  # Create required system tables
+  # --skip-test-db: does not intall default database named "test" for safety and optimization reasons
+  mysql_install_db --user=mysql --datadir="$DB_DIR" --skip-test-db
+
+  # Start mariadb temporarily in the background
+  # --skip-networking: forces database not to listen to TCP/IP connexions
+  # so that it starts safely as at this point no password has been set
+  /usr/bin/mysqld --user=mysql --datadir="$DB_DIR" --skip-networking &
+
+  # Wait for the database server to be ready
+  WAIT_COUNT=0
+  while ! mysqladmin ping -h "localhost" --silent; do
+    WAIT_COUNT=$((WAIT_COUNT + 1))
+
+    if [ "$WAIT_COUNT" -gt 30 ]; then
+      echo "Error: mariadb server is not ready"
+      exit 1
+    fi
+
+    sleep 2
+  done
+  echo "Temporary mariadb server ready"
+
+  # Create user and wordpress database
+  echo "Create user and wordpress database..."
+  mysql -u root <<EOF
+
+    CREATE DATABASE IF NOT EXISTS \`$DB_NAME\`;
+
+    CREATE USER IF NOT EXISTS \`$DB_USER\`@'%' IDENTIFIED BY \`$DB_PASSWORD\`;
+
+    GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO \`$DB_USER\`@'%';
+
+    FLUSH PRIVILEGES;
+EOF
+
+  echo "Stopping temporary..."
+  mysqladmin -u root -p "$DB_ROOT_PASSWORD" shutdown
+
+  echo "Database configuration complete!"
+else
+  echo "Database has been installed and configured, skipping..."
+fi
+
+# Launch MariaDB in the foreground
+# exec replaces the current shell process, making mariadb the process with PID 1 (which can handle signals)
+# --bind-address=0.0.0.0: listens to all container interfaces
+echo "Start mariadb service"
+exec /usr/bin/mysqld --user=mysql --datadir="$DB_DIR" --bind-address=0.0.0.0
