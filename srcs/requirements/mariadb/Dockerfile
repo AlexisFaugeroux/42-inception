@@ -6,12 +6,13 @@ RUN apk update && \
     mariadb-client \
     && rm -rf /var/cache/apk/*
 
-ENV DB_DIR
+ENV DB_DIR /var/lib/mysql
 
+# Grant mariadb directory ownership to mysql user and group
+# -R: apply to all sub-directories
 RUN mkdir -p $DB_DIR && \
-    # Grant mariadb directory ownership to mysql user and group
-    # -R: apply to all sub-directories
     chown -R mysql:mysql $DB_DIR && \
+    mkdir -p /run/mysqld && \
     chmod 777 /run/mysqld
 
 COPY ./tools/init.sh /usr/local/bin/init.sh

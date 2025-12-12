@@ -7,10 +7,10 @@ volumes:
       o: bind
 
   mariadb-data:
-    name: mariadb-data
+    name: mariadb_data
 
   wordpress-data:
-    name: wordpress-data
+    name: wordpress_data
 
 networks:
   inception:
@@ -23,7 +23,7 @@ services:
     build: ${BUILD_PATH}/nginx
     container_name: nginx
     env_file:
-      - .env
+      - ./.env
     ports:
       - "443:443"
     networks:
@@ -39,7 +39,7 @@ services:
     build: ${BUILD_PATH}/wordpress
     container_name: wordpress
     env_file:
-      - .env
+      - ./.env
     ports:
       - "9000:9000"
     networks:
@@ -54,7 +54,7 @@ services:
     ports:
       - "3306:3306"
     env_file:
-      - .env
+      - ./.env
     networks:
       - inception
     volumes:

@@ -1,17 +1,24 @@
 FROM alpine:3.22
 
+# php-mysqli: database connection
+# php-dom: handles dom
+# php-xml: handles xml
+# php-mbstring: handles multibytes strings
+# php-gd: images handling
+# php-opcache: improves cache performances
+# php-curl: handles external communications such as APIs, updates, plugins
 RUN apk update && \
     apk add --no-cache \
     wget \
     curl \
     php-fpm \
-    php-mysqli \ # db connection \
-    php-dom \ # handles dom \
-    php-xml \ # handles xml \
-    php-mbstring \ # handles multibytes string \
-    php-gd \ # images handling \
-    php-opcache \ # improves cache performances \
-    php-curl \ # handles external communications (APIs, updates, plugins)
+    php-mysqli \
+    php-dom \
+    php-xml \
+    php-mbstring \
+    php-gd \
+    php-opcache \
+    php-curl \
     php-zip \
     && rm -rf /var/cache/apk*
 
