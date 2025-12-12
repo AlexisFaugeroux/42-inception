@@ -20,6 +20,7 @@ services:
   nginx:
     depends_on:
       - wordpress
+    image: nginx
     build: ${BUILD_PATH}/nginx
     container_name: nginx
     env_file:
@@ -36,6 +37,7 @@ services:
   wordpress:
     depends_on:
       - mariadb
+    image: wordpress
     build: ${BUILD_PATH}/wordpress
     container_name: wordpress
     env_file:
@@ -49,6 +51,7 @@ services:
     restart: always
 
   mariadb:
+    image: mariadb
     build: ${BUILD_PATH}/mariadb
     container_name: mariadb
     ports:

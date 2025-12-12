@@ -5,7 +5,7 @@ set -e
 echo "--- Start mariadb install script ---"
 
 # Check for required env vars
-if [ -z "$DB_NAME" ] || [ -z "$DB_USER" ] || [ -z "$DB_PASSWORD" ] || [ -z "$DB_ROOT_PASSWORD" ]; then
+if [ -z "$MARIADB_DATABASE" ] || [ -z "$MARIADB_USER" ] || [ -z "$MARIADB_PASSWORD" ] || [ -z "$MARIADB_ROOT_PASSWORD" ]; then
   echo "Error: required environment variables are missing"
   exit 1
 fi
@@ -36,20 +36,20 @@ if [ ! -d "$DB_DIR"/mysql ]; then
 
   # Create user and wordpress database
   echo "Create user and wordpress database..."
-  mysql -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$DB_ROOT_PASSWORD';"
-  mysql -u root -p"$DB_ROOT_PASSWORD" <<EOF
+  mysql -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$MARIADB_ROOT_PASSWORD';"
+  mysql -u root -p"$MARIADB_ROOT_PASSWORD" <<EOF
 
-    CREATE DATABASE IF NOT EXISTS \`$DB_NAME\`;
+    CREATE DATABASE IF NOT EXISTS \`$MARIADB_DATABASE\`;
 
-    CREATE USER IF NOT EXISTS \`$DB_USER\`@'%' IDENTIFIED BY \`$DB_PASSWORD\`;
+    CREATE USER IF NOT EXISTS \`$MARIADB_USER\`@'%' IDENTIFIED BY '$MARIADB_PASSWORD';
 
-    GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO \`$DB_USER\`@'%';
+    GRANT ALL PRIVILEGES ON \`$MARIADB_DATABASE\`.* TO \`$MARIADB_USER\`@'%';
 
     FLUSH PRIVILEGES;
 EOF
 
   echo "Stopping temporary..."
-  mysqladmin -u root -p"$DB_ROOT_PASSWORD" shutdown
+  mysqladmin -u root -p"$MARIADB_ROOT_PASSWORD" shutdown
 
   echo "Database configuration complete!"
 else
