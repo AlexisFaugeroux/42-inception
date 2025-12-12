@@ -8,7 +8,8 @@ COPY ./nginx.conf  /etc/nginx/nginx.conf
 
 # /run/nginx/: where nginx stores temp files required for exec. This is where nginx.pid is stored
 # /var/lib/nginx: where nginx stores temp cached data or support data required by the server
-RUN mkdir -p /run/nginx/ && \
+RUN mkdir -p /run/nginx/ /var/lib/nginx && \
+    chown -R nginx:nginx /var/lib/nginx && \
     chmod 755 /var/lib/nginx
 
 EXPOSE 443

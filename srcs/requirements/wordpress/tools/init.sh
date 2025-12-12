@@ -72,7 +72,7 @@ if [ ! -f /var/www/html/wp-config.php ]; then
     '$WP_USER_NAME' \
     '$WP_USER_EMAIL' \
     --role=editor \
-    --user_pass=\"$WP_USER_PASSWORD\" \
+    --user_pass='$WP_USER_PASSWORD' \
     "
 
   echo "Wordpress install complete!"
