@@ -35,7 +35,7 @@ if [ ! -f /var/www/html/wp-config.php ]; then
 
   # Grant wordpress directory ownership to PHP-FPM user and group
   # -R: apply to all sub-directories
-  chown -R www-data:www-data /var/www/htmlo
+  chown -R www-data:www-data /var/www/html
 
   # Download configuration as www-data user
   # su: substitute user

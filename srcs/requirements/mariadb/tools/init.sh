@@ -5,12 +5,12 @@ set -e
 echo "--- Start mariadb install script ---"
 
 # Check for required env vars
-if [ -z "$DB_NAME" ] || [-z "$DB_USER" ] || [ -z "$DB_PASSWORD" ] || [ -z "$DB_ROOT_PASSWORD" ]; then
+if [ -z "$DB_NAME" ] || [ -z "$DB_USER" ] || [ -z "$DB_PASSWORD" ] || [ -z "$DB_ROOT_PASSWORD" ]; then
   echo "Error: required environment variables are missing"
   exit 1
 fi
 
-if [ ! -d "$DB_DIR"/mysql]; then
+if [ ! -d "$DB_DIR"/mysql ]; then
   # Create required system tables
   # --skip-test-db: does not intall default database named "test" for safety and optimization reasons
   mysql_install_db --user=mysql --datadir="$DB_DIR" --skip-test-db
@@ -36,7 +36,8 @@ if [ ! -d "$DB_DIR"/mysql]; then
 
   # Create user and wordpress database
   echo "Create user and wordpress database..."
-  mysql -u root <<EOF
+  mysql -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$DB_ROOT_PASSWORD';"
+  mysql -u root -p"$DB_ROOT_PASSWORD" <<EOF
 
     CREATE DATABASE IF NOT EXISTS \`$DB_NAME\`;
 
@@ -48,7 +49,7 @@ if [ ! -d "$DB_DIR"/mysql]; then
 EOF
 
   echo "Stopping temporary..."
-  mysqladmin -u root -p "$DB_ROOT_PASSWORD" shutdown
+  mysqladmin -u root -p"$DB_ROOT_PASSWORD" shutdown
 
   echo "Database configuration complete!"
 else

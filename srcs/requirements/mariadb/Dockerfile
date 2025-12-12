@@ -13,7 +13,7 @@ ENV DB_DIR /var/lib/mysql
 RUN mkdir -p $DB_DIR && \
     chown -R mysql:mysql $DB_DIR && \
     mkdir -p /run/mysqld && \
-    chmod 777 /run/mysqld
+    chown -R mysql:mysql /run/mysqld
 
 COPY ./tools/init.sh /usr/local/bin/init.sh
 RUN chmod +x /usr/local/bin/init.sh
