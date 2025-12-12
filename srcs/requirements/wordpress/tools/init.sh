@@ -5,7 +5,7 @@ set -e
 echo "--- Start wordpress install script ---"
 
 # Check for required env vars
-if [ -z "$WP_DB_NAME" ] || [ -z "$WP_DB_USER" ] || [ -z "$WP_DB_PASSWORD" ] || [ -z "$WP_ADMIN_USER" ] || [ -z "$WP_ADMIN_PASSOWRD" ] || [ -z "$WP_ADMIN_EMAIL" ]; then
+if [ -z "$WP_DB_NAME" ] || [ -z "$WP_DB_USER" ] || [ -z "$WP_DB_PASSWORD" ] || [ -z "$WP_ADMIN_USER" ] || [ -z "$WP_ADMIN_PASSWORD" ] || [ -z "$WP_ADMIN_EMAIL" ]; then
   echo "Error: required environment variables missing"
   exit 1
 fi
@@ -17,7 +17,7 @@ echo "Testing database connection..."
 # -p: specify password
 # --silent: does not print on stdout or stderr
 WAIT_COUNT=0
-while ! mysqladmin ping -h "mariadb" -u $WP_DB_USER -p $WP_DB_PASSWORD --silent; do
+while ! mysqladmin ping -h "mariadb" -u "$WP_DB_USER" -p"$WP_DB_PASSWORD" --silent; do
   WAIT_COUNT=$((WAIT_COUNT + 1))
 
   if [ "$WAIT_COUNT" -gt 30 ]; then
@@ -44,32 +44,33 @@ if [ ! -f /var/www/html/wp-config.php ]; then
   # -c "...": command to execute
   # wp core download: command from wp-cli
   # --path: target path for downloaded files
-  su -s /bin/sh/ www-data -c "wp core download --path=/var/www/html"
+  su -s /bin/sh www-data -c "wp core download --path=/var/www/html"
 
   # Create configuration
   su -s /bin/sh www-data -c "wp-config create \
     --path=/var/www/html \
-    --dbname=\"$WP_DB_NAME\" \
-    --dbuser=\"$WP_DB_USER\" \
-    --dbpass=\"$WP_DB_PASSWORD\" \
+    --dbname='$WP_DB_NAME' \
+    --dbuser='$WP_DB_USER' \
+    --dbpass='$WP_DB_PASSWORD' \
     --dbhost=mariadb \
-    --dbprefix=\"$WP_TABLE_PREFIX\" \
+    --dbprefix='$WP_TABLE_PREFIX' \
     "
 
   # Install wordpress site
   su -s /bin/sh www-data -c "wp core install \
     --path=/var/www/html \
-    --url=\"$WP_URL\" \
-    --title=\"$WP_TITLE\" \
-    --admin_user=\"$WP_ADMIN_USER\" \
-    --admin_password=\"$WP_ADMIN_PASSWORD\" \
-    --admin_email=\"$WP_ADMIN_EMAIL    "
+    --url='$WP_URL' \
+    --title='$WP_TITLE' \
+    --admin_user='$WP_ADMIN_USER' \
+    --admin_password='$WP_ADMIN_PASSWORD' \
+    --admin_email='$WP_ADMIN_EMAIL'
+    "
 
   # Create user with editor role
   su -s /bin/sh www-data -c "wp user create \
     --path=/var/www/html \
-    \"$WP_USER_NAME\" \
-    \"$WP_USER_EMAIL\" \
+    '$WP_USER_NAME' \
+    '$WP_USER_EMAIL' \
     --role=editor \
     --user_pass=\"$WP_USER_PASSWORD\" \
     "

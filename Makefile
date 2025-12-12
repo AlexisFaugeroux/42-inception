@@ -10,6 +10,10 @@ up:
 	@cd ./srcs && docker compose up -d
 	@echo "${GREEN}${BOLD} ✓ Containers started successfully.${RESET}"
 
+up_build:
+	@cd ./srcs && docker compose up --build -d
+	@echo "${GREEN}${BOLD} ✓ Containers started successfully.${RESET}"
+
 nuke:
 	@cd ./srcs && docker compose down --volumes --remove-orphans
 	@docker rmi ${shell docker images -q} --force || true
