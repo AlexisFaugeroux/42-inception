@@ -47,7 +47,7 @@ if [ ! -f /var/www/html/wp-config.php ]; then
   su -s /bin/sh www-data -c "wp core download --path=/var/www/html"
 
   # Create configuration
-  su -s /bin/sh www-data -c "wp-config create \
+  su -s /bin/sh www-data -c "wp config create \
     --path=/var/www/html \
     --dbname='$WP_DB_NAME' \
     --dbuser='$WP_DB_USER' \
