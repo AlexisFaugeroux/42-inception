@@ -16,6 +16,7 @@ up_build:
 
 nuke:
 	@cd ./srcs && docker compose down --volumes --remove-orphans
+	@docker volume rm mariadb_data wordpress_data 2>/dev/null || true
 	@docker rmi ${shell docker images -q} --force || true
 	@echo "${GREEN}${BOLD} ✓ Containers and volumes removed successfully.${RESET}"
 

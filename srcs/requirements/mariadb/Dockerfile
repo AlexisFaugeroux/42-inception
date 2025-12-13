@@ -4,7 +4,8 @@ RUN apk update && \
     apk add --no-cache \
     mariadb \
     mariadb-client \
-    && rm -rf /var/cache/apk/*
+    && rm -rf /var/cache/apk/* \
+    && sed -i '/skip-networking/d' /etc/my.cnf.d/mariadb-server.cnf
 
 ENV DB_DIR /var/lib/mysql
 
