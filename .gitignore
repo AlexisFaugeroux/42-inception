@@ -1,1 +1,2 @@
 *.env
+srcs/requirements/nginx/certs/
