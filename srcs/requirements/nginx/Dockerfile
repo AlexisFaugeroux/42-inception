@@ -4,7 +4,7 @@ FROM alpine:3.22
 RUN apk update && \
     apk add --no-cache nginx
 
-COPY ./nginx.conf  /etc/nginx/nginx.conf
+COPY ./tools/nginx.conf  /etc/nginx/nginx.conf
 
 # /run/nginx/: where nginx stores temp files required for exec. This is where nginx.pid is stored
 # /var/lib/nginx: where nginx stores temp cached data or support data required by the server

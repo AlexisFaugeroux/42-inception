@@ -24,7 +24,7 @@ down:
 	@cd ./srcs && docker compose down
 
 re:
-	@make nuke && make up
+	@make nuke && make up_build
 	@echo "${GREEN}${BOLD} ✓ Containers restarted successfully.${RESET}"
 
 .PHONY: up down re

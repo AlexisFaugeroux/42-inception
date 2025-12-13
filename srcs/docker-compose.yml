@@ -37,6 +37,7 @@ services:
   wordpress:
     depends_on:
       - mariadb
+      - redis
     image: inception-wordpress
     build: ${BUILD_PATH}/wordpress
     container_name: wordpress
@@ -48,6 +49,18 @@ services:
       - inception
     volumes:
       - wordpress-data:/var/www/html
+    restart: always
+
+  redis:
+    image: inception-redis
+    build: ${BUILD_PATH}/redis
+    container_name: redis
+    env_file:
+      - ./.env
+    ports:
+      - "6379:6379"
+    networks:
+      - inception
     restart: always
 
   mariadb:

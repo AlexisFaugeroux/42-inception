@@ -66,6 +66,20 @@ if [ ! -f /var/www/html/wp-config.php ]; then
     --user_pass="$WP_USER_PASSWORD" \
     --allow-root
 
+  # Redis Object Cache plugin
+  cd /var/www/html
+  wp plugin install redis-cache --activate --allow-root
+
+  wp config set WP_REDIS_HOST redis --allow-root 
+  wp config set WP_REDIS_PORT 6379 --allow-root 
+  wp config set WP_REDIS_DATABASE 0 --allow-root 
+  wp config set WP_REDIS_TIMEOUT 1 --allow-root 
+  wp config set WP_REDIS_READ_TIMEOUT 1 --allow-root 
+  wp config set WP_REDIS_PASSWORD "$REDIS_PASSWORD" --allow-root 
+  wp config set WP_CACHE true --raw --allow-root 
+
+  wp redis enable  --allow-root
+
   # Set ownership to PHP-FPM user
   chown -R nobody:nobody /var/www/html
 

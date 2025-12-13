@@ -24,6 +24,8 @@ RUN apk update && \
     php-curl \
     php-zip \
     php-phar \
+    php-tokenizer \
+    redis \
     && rm -rf /var/cache/apk* \
     && echo "memory_limit = 512M" > /etc/php83/conf.d/99-custom.ini
 
