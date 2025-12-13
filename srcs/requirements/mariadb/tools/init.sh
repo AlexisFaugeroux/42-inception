@@ -4,6 +4,9 @@ set -e
 
 echo "--- Start mariadb install script ---"
 
+# Fix permissions on mounted volume
+chown -R mysql:mysql "$DB_DIR"
+
 # Check for required env vars
 if [ -z "$MARIADB_DATABASE" ] || [ -z "$MARIADB_USER" ] || [ -z "$MARIADB_PASSWORD" ] || [ -z "$MARIADB_ROOT_PASSWORD" ]; then
   echo "Error: required environment variables are missing"
@@ -60,4 +63,4 @@ fi
 # exec replaces the current shell process, making mariadb the process with PID 1 (which can handle signals)
 # --bind-address=0.0.0.0: listens to all container interfaces
 echo "Start mariadb service"
-exec /usr/bin/mysqld --user=mysql --datadir="$DB_DIR" --bind-address=0.0.0.0
+exec /usr/bin/mysqld --user=mysql --datadir="$DB_DIR" --bind-address=0.0.0.0 --port=3306
