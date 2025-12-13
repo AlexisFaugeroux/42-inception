@@ -11,6 +11,7 @@ RUN apk update && \
     apk add --no-cache \
     wget \
     curl \
+    mariadb-client \
     php-fpm \
     php-mysqli \
     php-dom \
