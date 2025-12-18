@@ -34,6 +34,23 @@ services:
       - nginx-certs:/etc/nginx/certs
     restart: always
 
+  ftp:
+    depends_on:
+      - wordpress
+    image: inception-ftp
+    build: ${BUILD_PATH}/ftp
+    container_name: ftp
+    env_file:
+      - ./.env
+    ports:
+      - "21:21"
+      - "4000-4005:4000-4005"
+    networks:
+      - inception
+    volumes:
+      - wordpress-data:/var/www/html
+    restart: always
+
   wordpress:
     depends_on:
       - mariadb
