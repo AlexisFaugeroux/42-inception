@@ -1,8 +1,7 @@
-FROM alpine:3.22
+FROM debian:bullseye
 
-RUN apk update && \
-    apk add --no-cache \
-    vsftpd \
+RUN apt-get update && \
+    apt-get install -y vsftpd \
     && rm -rf /var/cache/apk* \
     && mkdir -p /var/run/vsftpd/empty
 

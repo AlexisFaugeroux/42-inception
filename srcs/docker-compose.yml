@@ -68,6 +68,20 @@ services:
       - wordpress-data:/var/www/html
     restart: always
 
+  adminer:
+    depends_on:
+      - mariadb
+    image: inception-adminer
+    build: ${BUILD_PATH}/adminer
+    container_name: adminer
+    env_file:
+      - ./.env
+    ports:
+      - "8080:8080"
+    networks:
+      - inception
+    restart: always
+
   redis:
     image: inception-redis
     build: ${BUILD_PATH}/redis

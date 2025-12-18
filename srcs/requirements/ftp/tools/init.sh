@@ -14,21 +14,19 @@ if [ -n "$EXISTING_GROUP" ]; then
     FTP_GROUP="$EXISTING_GROUP"
 else
     FTP_GROUP="ftp_group"
-    addgroup -g $WP_GID "$FTP_GROUP"
+    groupadd -g "$WP_GID" "$FTP_GROUP"
 fi
 
 if ! id "$FTP_USERNAME" >/dev/null 2>&1; then
     # Check if UID is already taken
     if getent passwd "$WP_UID" >/dev/null 2>&1; then
         # UID taken, create user without specific UID, just add to group
-	adduser -D -h /var/www/html -G "$FTP_GROUP" "$FTP_USERNAME" --gecos ""
+	useradd -M -d /var/www/html -g "$FTP_GROUP" "$FTP_USERNAME"
     else
-        # -D: do not ask for password
-        # -h: define root repository for user
-        # -u: assign user id to user
-        # -G: assign user to group
-        # --gecos: interactively ask for user info like real name, phone number..., "" bypass it
-        adduser -D -h /var/www/html -u "$WP_UID" -G "$FTP_GROUP" "$FTP_USERNAME" --gecos ""
+        # -M: do not create home directory
+        # -d: set home directory path
+        # -g: assign user to group
+        useradd -M -d /var/www/html -u "$WP_UID" -g "$FTP_GROUP" "$FTP_USERNAME"
     fi
 fi
 
@@ -67,10 +65,6 @@ pasv_address=${FTP_PUBLIC_ADDRESS:-127.0.0.1}
 userlist_enable=YES
 userlist_deny=NO
 userlist_file=/etc/vsftpd.userlist
-
-# Required for Alpine, container compatibility
-seccomp_sandbox=NO
-background=NO
 EOF
 
 touch /var/log/vsftpd.log
