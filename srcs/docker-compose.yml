@@ -17,6 +17,24 @@ networks:
     driver: bridge
 
 services:
+  cadvisor:
+    image: inception-cadvisor
+    build: ${BUILD_PATH}/cadvisor
+    container_name: cadvisor
+    env_file:
+      - ./.env
+    ports:
+      - "8081:8080"
+    networks:
+      - inception
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    restart: always
+
   nginx:
     depends_on:
       - wordpress
@@ -77,7 +95,7 @@ services:
     env_file:
       - ./.env
     ports:
-      - "8080:8080"
+      - "5000:8080"
     networks:
       - inception
     restart: always
