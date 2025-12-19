@@ -5,12 +5,16 @@ volumes:
       type: none
       device: ./requirements/nginx/certs
       o: bind
-
   mariadb-data:
     name: mariadb_data
-
   wordpress-data:
     name: wordpress_data
+  resume-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./requirements/resume/www
+      o: bind
 
 networks:
   inception:
@@ -50,6 +54,7 @@ services:
     volumes:
       - wordpress-data:/var/www/html
       - nginx-certs:/etc/nginx/certs
+      - resume-data:/var/www/resume
     restart: always
 
   ftp:
@@ -124,4 +129,14 @@ services:
       - inception
     volumes:
       - mariadb-data:/var/lib/mysql
+    restart: always
+
+  resume:
+    image: inception-resume
+    build: ${BUILD_PATH}/resume
+    container_name: resume
+    networks:
+      - inception
+    volumes:
+      - resume-data:/var/www/html
     restart: always

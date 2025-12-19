@@ -3,40 +3,41 @@
 set -e
 
 if [ -z "$WP_UID" ] || [ -z "$WP_GID" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_USER_PASSWORD" ]; then
-    echo "Missing required env vars"
-    exit 1
+  echo "Missing required env vars"
+  exit 1
 fi
 
 # Get the group name for the target GID
 EXISTING_GROUP=$(getent group "$WP_GID" | cut -d: -f1)
 
 if [ -n "$EXISTING_GROUP" ]; then
-    FTP_GROUP="$EXISTING_GROUP"
+  FTP_GROUP="$EXISTING_GROUP"
 else
-    FTP_GROUP="ftp_group"
-    groupadd -g "$WP_GID" "$FTP_GROUP"
+  FTP_GROUP="ftp_group"
+  # -g: assign group id
+  groupadd -g "$WP_GID" "$FTP_GROUP"
 fi
 
 if ! id "$FTP_USERNAME" >/dev/null 2>&1; then
-    # Check if UID is already taken
-    if getent passwd "$WP_UID" >/dev/null 2>&1; then
-        # UID taken, create user without specific UID, just add to group
-	useradd -M -d /var/www/html -g "$FTP_GROUP" "$FTP_USERNAME"
-    else
-        # -M: do not create home directory
-        # -d: set home directory path
-        # -g: assign user to group
-        useradd -M -d /var/www/html -u "$WP_UID" -g "$FTP_GROUP" "$FTP_USERNAME"
-    fi
+  # Check if UID is already taken
+  if getent passwd "$WP_UID" >/dev/null 2>&1; then
+    # UID taken, create user without specific UID, just add to group
+    useradd -M -d /var/www/html -g "$FTP_GROUP" "$FTP_USERNAME"
+  else
+    # -M: do not create home directory
+    # -d: set home directory path
+    # -g: assign user to group
+    useradd -M -d /var/www/html -u "$WP_UID" -g "$FTP_GROUP" "$FTP_USERNAME"
+  fi
 fi
 
 echo "$FTP_USERNAME:$FTP_USER_PASSWORD" | chpasswd
-echo "$FTP_USERNAME" >> /etc/vsftpd.userlist
+echo "$FTP_USERNAME" >>/etc/vsftpd.userlist
 
 chown -R "$WP_UID":"$WP_GID" /var/www/html
 
 # vsftpd config
-cat << EOF > /etc/vsftpd.conf
+cat <<EOF >/etc/vsftpd.conf
 # General config
 listen=YES
 listen_ipv6=NO

@@ -12,4 +12,4 @@ EXPOSE 8080
 
 # -S: run built-in server
 # -t: document root directory
-ENTRYPOINT ["php", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]

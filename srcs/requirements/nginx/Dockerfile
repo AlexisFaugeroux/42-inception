@@ -14,7 +14,7 @@ RUN mkdir -p /run/nginx/ /var/lib/nginx && \
 
 EXPOSE 443
 
-# -g: add directive directy to nginx conf
+# -g: add directive directly to nginx conf
 # - deamon off: executes nginx in the foreground (main process with PID 1), preventing it from being stopped by docker
 CMD ["nginx", "-g", "daemon off;"]
 
