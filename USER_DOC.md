@@ -22,7 +22,7 @@ The Inception stack provides the following services:
 | **Redis** | Caching system that speeds up WordPress | Internal only |
 | **FTP** | File transfer for uploading/downloading WordPress files | Port 21 |
 | **Resume** | Portfolio/resume static website | `https://afaugero.42.fr/resume/` |
-| **cAdvisor** | Monitoring dashboard showing container resource usage | `http://localhost:8081` |
+| **cAdvisor** | Monitoring dashboard showing container resource usage | `https://afaugero.42.fr/cadvisor/` |
 
 ## Starting and Stopping the Project
 
@@ -98,7 +98,7 @@ make nuke
 
 2. Enter the database connection details:
    - **System**: MySQL
-   - **Server**: `mariadb`
+   - **Server**: `mariadb` (this is the Docker container name, resolved via internal DNS)
    - **Username**: Value of `DB_USER` from `.env`
    - **Password**: Value of `DB_PASSWORD` from `.env`
    - **Database**: Value of `DB_NAME` from `.env`
@@ -107,10 +107,27 @@ make nuke
 
 Access real-time container metrics at:
 ```
-http://localhost:8081
+https://afaugero.42.fr/cadvisor/
 ```
 
 This shows CPU, memory, network, and filesystem usage for all running containers.
+
+### Verifying Redis Caching
+
+To check that Redis is properly caching WordPress data:
+
+```bash
+# Check if Redis has cached keys
+docker exec redis redis-cli -a <REDIS_PASSWORD> DBSIZE
+
+# Monitor Redis activity in real-time (then browse the site)
+docker exec redis redis-cli -a <REDIS_PASSWORD> MONITOR
+
+# Check cache hit/miss statistics
+docker exec redis redis-cli -a <REDIS_PASSWORD> INFO stats | grep keyspace
+```
+
+Replace `<REDIS_PASSWORD>` with the value from your `.env` file.
 
 ## Credentials
 
@@ -200,11 +217,11 @@ docker-compose -f srcs/docker-compose.yml logs nginx
 | **Nginx** | Visit `https://afaugero.42.fr/` - should load WordPress |
 | **WordPress** | Visit `https://afaugero.42.fr/wp-admin` - login page appears |
 | **MariaDB** | Access via Adminer and run a query |
-| **Redis** | Check WordPress admin - Redis Object Cache should show "Connected" |
+| **Redis** | Run `docker exec redis redis-cli -a <password> DBSIZE` - should return > 0 |
 | **FTP** | Connect with an FTP client to port 21 |
 | **Adminer** | Visit `https://afaugero.42.fr/adminer` - login page appears |
 | **Resume** | Visit `https://afaugero.42.fr/resume/` - portfolio loads |
-| **cAdvisor** | Visit `http://localhost:8081` - metrics dashboard appears |
+| **cAdvisor** | Visit `https://afaugero.42.fr/cadvisor/` - metrics dashboard appears |
 
 ### Common Issues
 

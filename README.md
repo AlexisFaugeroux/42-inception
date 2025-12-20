@@ -83,14 +83,18 @@ make up_build
 
 ### Access Points
 
-| URL                        | Service             |
-| -------------------------- | ------------------- |
-| `https://<domain>/`        | WordPress site      |
-| `https://<domain>/adminer` | Database management |
-| `https://<domain>/resume/` | Portfolio website   |
-| `http://localhost:8081`    | cAdvisor monitoring |
+All web services are accessed through Nginx reverse proxy on port 443 (HTTPS):
 
-FTP access is available on port 21 with passive ports 4000-4005.
+| URL                          | Service             |
+| ---------------------------- | ------------------- |
+| `https://<domain>/`          | WordPress site      |
+| `https://<domain>/adminer`   | Database management |
+| `https://<domain>/resume/`   | Portfolio website   |
+| `https://<domain>/cadvisor/` | Container monitoring |
+
+FTP is the only service with direct port exposure (required by the FTP protocol):
+- Port 21: FTP control connection
+- Ports 4000-4005: FTP passive data transfer
 
 ## Project Description
 
@@ -98,30 +102,34 @@ FTP access is available on port 21 with passive ports 4000-4005.
 
 This project uses Docker to create an isolated, reproducible infrastructure. Each service runs in its own container built from Alpine or Debian base images, connected through a custom bridge network named `inception`.
 
+**Port exposure strategy**: Only Nginx (443) and FTP (21, 4000-4005) expose ports to the host. All other services communicate internally and are accessed through Nginx reverse proxy.
+
 ```
                           ┌─────────────────────────────────────────┐
                           │            Docker Network               │
                           │              "inception"                │
      HTTPS:443            │                                         │
-         │                │  ┌─────────┐      ┌──────────┐         │
-         ▼                │  │  Redis  │◄─────│WordPress │         │
-    ┌─────────┐           │  │  :6379  │      │  :9000   │         │
+    (exposed)             │  ┌─────────┐      ┌──────────┐         │
+         │                │  │  Redis  │◄─────│WordPress │         │
+         ▼                │  │  :6379  │      │  :9000   │         │
+    ┌─────────┐           │  │(internal)│      │(internal)│         │
     │  Nginx  │───────────┼──┤         │      │          │         │
     │  :443   │           │  └─────────┘      └────┬─────┘         │
     └────┬────┘           │                        │               │
          │                │  ┌─────────┐           │               │
-         ├────────────────┼──│ Adminer │           ▼               │
+         ├──/adminer──────┼──│ Adminer │           ▼               │
          │                │  │  :8080  │      ┌──────────┐         │
-         │                │  └─────────┘      │ MariaDB  │         │
-         │                │                   │  :3306   │         │
-         │                │  ┌─────────┐      └──────────┘         │
-         └────────────────┼──│ Resume  │                           │
-                          │  │   :80   │      ┌──────────┐         │
+         ├──/cadvisor/────┼──│(internal)│      │ MariaDB  │         │
+         │                │  └─────────┘      │  :3306   │         │
+         │                │  ┌─────────┐      │(internal)│         │
+         └──/resume/──────┼──│ Resume  │      └──────────┘         │
+                          │  │   :80   │                           │
+                          │  │(internal)│      ┌──────────┐         │
                           │  └─────────┘      │   FTP    │         │
-                          │                   │ :21,4000+│         │
-                          │  ┌─────────┐      └──────────┘         │
-                          │  │cAdvisor │                           │
-                          │  │  :8080  │                           │
+                          │  ┌─────────┐      │:21,4000+ │         │
+                          │  │cAdvisor │      │(exposed) │         │
+                          │  │  :8080  │      └──────────┘         │
+                          │  │(internal)│                           │
                           │  └─────────┘                           │
                           └─────────────────────────────────────────┘
 ```

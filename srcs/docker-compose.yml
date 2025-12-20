@@ -27,8 +27,6 @@ services:
     container_name: cadvisor
     env_file:
       - ./.env
-    ports:
-      - "8081:8080"
     networks:
       - inception
     volumes:
@@ -83,8 +81,6 @@ services:
     container_name: wordpress
     env_file:
       - ./.env
-    ports:
-      - "9000:9000"
     networks:
       - inception
     volumes:
@@ -99,8 +95,6 @@ services:
     container_name: adminer
     env_file:
       - ./.env
-    ports:
-      - "5000:8080"
     networks:
       - inception
     restart: always
@@ -111,8 +105,6 @@ services:
     container_name: redis
     env_file:
       - ./.env
-    ports:
-      - "6379:6379"
     networks:
       - inception
     restart: always
@@ -121,8 +113,6 @@ services:
     image: inception-mariadb
     build: ${BUILD_PATH}/mariadb
     container_name: mariadb
-    ports:
-      - "3306:3306"
     env_file:
       - ./.env
     networks:

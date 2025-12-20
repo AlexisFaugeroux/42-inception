@@ -31,12 +31,15 @@ Before starting, ensure you have the following installed:
 
 2. **Ensure required ports are available**
 
-   | Port | Service |
-   |------|---------|
-   | 443 | Nginx (HTTPS) |
-   | 21 | FTP control |
-   | 4000-4005 | FTP passive data |
-   | 8081 | cAdvisor |
+   Only two services expose ports to the host:
+
+   | Port | Service | Reason |
+   |------|---------|--------|
+   | 443 | Nginx (HTTPS) | Entry point for all web traffic |
+   | 21 | FTP control | FTP protocol requirement |
+   | 4000-4005 | FTP passive data | FTP passive mode transfers |
+
+   All other services (WordPress, MariaDB, Redis, Adminer, cAdvisor, Resume) are internal only and accessed via Nginx reverse proxy.
 
    Check for conflicts:
    ```bash
@@ -131,14 +134,27 @@ make up_build
 
 ```
 mariadb ─────┐
-             ├──► wordpress ──► nginx
+             ├──► wordpress ──► nginx (port 443 exposed)
 redis ───────┘
 
-adminer ──────────────────────► nginx (via proxy)
-resume ───────────────────────► nginx (via proxy)
-ftp ──────────────────────────► (standalone)
-cadvisor ─────────────────────► (standalone)
+adminer ──────────────────────► nginx (via /adminer proxy)
+resume ───────────────────────► nginx (via /resume/ proxy)
+cadvisor ─────────────────────► nginx (via /cadvisor/ proxy)
+ftp ──────────────────────────► (standalone, ports 21 + 4000-4005 exposed)
 ```
+
+### Internal Service Ports
+
+These ports are only accessible within the Docker network:
+
+| Service | Internal Port | Accessed Via |
+|---------|---------------|--------------|
+| WordPress | 9000 | Nginx FastCGI |
+| MariaDB | 3306 | WordPress, Adminer |
+| Redis | 6379 | WordPress |
+| Adminer | 8080 | Nginx proxy `/adminer` |
+| Resume | 80 | Nginx proxy `/resume/` |
+| cAdvisor | 8080 | Nginx proxy `/cadvisor/` |
 
 ### First-Time Initialization
 
@@ -381,6 +397,28 @@ docker exec wordpress nslookup mariadb
 | Nginx | `/var/log/nginx/error.log` |
 | MariaDB | `docker logs mariadb` |
 | PHP-FPM | `docker logs wordpress` |
+
+### Redis Debugging
+
+```bash
+# Check Redis is running and responding
+docker exec redis redis-cli -a <REDIS_PASSWORD> PING
+
+# Check number of cached keys
+docker exec redis redis-cli -a <REDIS_PASSWORD> DBSIZE
+
+# List all cached keys
+docker exec redis redis-cli -a <REDIS_PASSWORD> KEYS '*'
+
+# Monitor Redis commands in real-time
+docker exec redis redis-cli -a <REDIS_PASSWORD> MONITOR
+
+# Check hit/miss statistics
+docker exec redis redis-cli -a <REDIS_PASSWORD> INFO stats | grep keyspace
+
+# Check WordPress Redis plugin status
+docker exec wordpress wp redis status --path=/var/www/html --allow-root
+```
 
 ## Development Workflow
 
