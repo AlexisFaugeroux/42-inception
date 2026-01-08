@@ -7,10 +7,16 @@ UNDERLINE = \033[4m
 BOLD = \033[1m
 
 up:
+	@mkdir -p /home/afaugero/
+	@mkdir -p /home/afaugero/data/wordpress
+	@mkdir -p /home/afaugero/data/mariadb
 	@cd ./srcs && docker compose up -d
 	@echo "${GREEN}${BOLD} ✓ Containers started successfully.${RESET}"
 
 up_build:
+	@mkdir -p /home/afaugero/
+	@mkdir -p /home/afaugero/data/wordpress
+	@mkdir -p /home/afaugero/data/mariadb
 	@cd ./srcs && docker compose up --build -d
 	@echo "${GREEN}${BOLD} ✓ Containers started successfully.${RESET}"
 
@@ -22,6 +28,12 @@ nuke:
 
 down:
 	@cd ./srcs && docker compose down
+
+delete:
+	@sudo -v
+	@sudo rm -rf /home/afaugero/data/wordpress
+	@sudo rm -rf /home/afaugero/data/mariadb
+	@echo "$(GREEN)$(BOLD) ✓ Data directories deleted successfully$(RESET)"
 
 re:
 	@make nuke && make up_build
